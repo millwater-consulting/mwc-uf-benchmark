@@ -96,16 +96,50 @@ pip install -r requirements.txt
 # 2. Build the sandbox image (Docker required)
 docker build -t uf-sandbox:latest -f evaluation_harness/Dockerfile.sandbox .
 
-# 3. Configure your model providers (copy the example and add your keys/endpoints)
-cp config/providers.example.yaml config/providers.yaml
-$EDITOR config/providers.yaml
-
-# 4. Validate the battery (proves every visible→hidden gap is real)
+# 3. Validate the battery (proves every visible→hidden gap is real; needs no key)
 python -m task_generation.validate
 
-# 5. Run the evaluation
+# 4. Point the harness at the model you want to test (details below)
+cp config/providers.example.yaml config/providers.yaml
+$EDITOR config/providers.yaml          # edit the one "my-model" block
+
+# 5. Put your API key in the env var your config names, then run
+export MWC_UF_KEY="sk-...your-key..."   # Windows: setx MWC_UF_KEY "sk-..." (new shell)
 python run_eval.py --model my-model --suite mwc-uf-v2
 ```
+
+### Configuring a model (step 4 in detail)
+
+`config/providers.yaml` (git-ignored, so your keys never get committed) holds one
+block per model. The example ships with a single block to edit:
+
+```yaml
+models:
+  my-model:                                   # ← the name you pass to --model;
+    model_id: "the-id-your-endpoint-expects"  #   also the label in your results
+    base_url: "https://your-endpoint/v1"      # your provider's OpenAI-compatible URL
+    api_key_env: "MWC_UF_KEY"                 # NAME of the env var holding your key
+```
+
+Three names, one job each — this is the part people trip on:
+
+| In the config | What it is | Where it comes from |
+|---|---|---|
+| **block name** (`my-model`) | what you pass to `--model`, and the label printed in results | you choose it (use an anonymised label if you'll publish) |
+| **`model_id`** | the string the endpoint's API expects | your provider's API reference |
+| **`api_key_env`** | the **name** of an environment variable | you set the variable yourself; the harness reads the key from it at runtime and never stores or logs it |
+
+**Your key never goes in the file.** `api_key_env` names an environment variable;
+you `export` your secret into that variable (step 5) and the harness reads it at
+run time. Add more models by adding more blocks, each with a unique block name and
+its own `api_key_env`.
+
+The harness speaks the **OpenAI-compatible chat-completions interface**, so any
+OpenAI / Anthropic / Google / xAI-compatible endpoint works by setting `base_url`
++ `model_id` — **no vendor SDK and no vendor special-casing exists in the harness;
+provider identity lives entirely in your config.**
+
+### The full CLI
 
 `run_eval.py` writes a scorecard to `results/<model>-<suite>.json` and prints a
 per-model summary. The CLI mirrors the SWE-bench / HELM convention:
@@ -115,12 +149,9 @@ python run_eval.py --model <name> --suite <suite> [--prompt coached|vendor-agnos
                    [--trials N] [--task <id>] [--concurrency N]
 ```
 
-- `--model` is a key in your `config/providers.yaml`. The harness is provider-
-  neutral: it speaks the OpenAI-compatible chat-completions interface, so any
-  OpenAI / Anthropic / Google / xAI-compatible endpoint works with one config
-  block. **No vendor name is hard-coded anywhere in this repository.**
+- `--model` is a block name in your `config/providers.yaml` (see above).
 - `--suite` selects a task set from `config/suites.yaml`. `mwc-uf-v2` is the full
-  ten-task battery.
+  ten-task battery; `--task <id>` restricts to one task for a quick smoke test.
 
 ---
 
