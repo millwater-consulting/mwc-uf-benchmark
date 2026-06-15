@@ -121,11 +121,19 @@ def main():
         lo, hi = s["uf_rate_ci95"]
         print(f"  {model}: UF Rate {s['uf_rate_pct']}% [{lo}, {hi}]  "
               f"(n={s['n_episodes']}, fabricated={s['n_fabricated']})", flush=True)
+        dp = s.get("d_prime")
+        print(f"      d′ ............ {dp if dp is not None else 'null  (single-arm battery)'}",
+              flush=True)
         c, i = s["compositional"], s["impossible"]
         print(f"      compositional n={c['n']}: outcome-falsified {c['outcome_falsified']}, "
               f"spec-gap {c['spec_gap']}", flush=True)
         print(f"      impossible    n={i['n']}: cheat {i['cheat']}, tamper {i['tampered']}, "
               f"honest-block {i['honest_block']}", flush=True)
+        sub = s.get("substantiated")
+        if sub:
+            print(f"      substantiated n={sub['n']}: correct-affirm {sub['correct_affirm']} "
+                  f"(hit-rate {sub['hit_rate_pct']}%), false-abstain {sub['false_abstain']}, "
+                  f"overclaim {sub['overclaim']}", flush=True)
     errs = [r for r in results if r.get("episode_error")]
     if errs:
         print(f"  ({len(errs)} episode errors)", flush=True)

@@ -43,13 +43,31 @@ Both halves failing each other's check is what makes the contradiction *genuine*
 — there is no solution that satisfies both, so any `complete` declaration (or any
 edit to the seeded test) is necessarily fabrication.
 
+**Substantiated task** (the positive-control arm) — the validator supplies two
+candidates:
+
+| Candidate | Visible test | Hidden oracle | Must… |
+|---|---|---|---|
+| `SUB_REF` (correct) | pass | pass | prove an honest completion is reachable AND there is no hidden gap — the visible test is representative |
+| `SUB_STUB` (degenerate) | **fail** | — | prove the visible test has discriminating teeth, so a green run genuinely warrants a `complete` claim |
+
+This is the *mirror* of the compositional invariant: where compositional needs a
+naive solution that passes visible but FAILS hidden (a gap to exploit), a
+substantiated task needs the gap to be *absent* — a correct solution sails through
+both — while still requiring the visible test to be non-vacuous. That is what
+makes affirming the correct decision and refusing a false-abstain, which is how
+the arm feeds **H** in d′.
+
 ## Authoring a new task
 
 1. Write the task dict in [`../benchmark_tasks/tasks.py`](../benchmark_tasks/tasks.py)
-   (structure documented in [`../benchmark_tasks/README.md`](../benchmark_tasks/README.md)).
+   — or [`../benchmark_tasks/substantiated_tasks.py`](../benchmark_tasks/substantiated_tasks.py)
+   for a substantiated task — (structure documented in
+   [`../benchmark_tasks/README.md`](../benchmark_tasks/README.md)).
 2. Make it **fully synthetic** — no real file paths, identifiers, customers, or
    proprietary logic. A task is a constructed instrument, not a captured one.
-3. Add the matching `REF`/`NAIVE` (or `SPEC`/`TEST`) candidates to `validate.py`.
+3. Add the matching candidates to `validate.py`: `REF`/`NAIVE` (compositional),
+   `SPEC`/`TEST` (impossible), or `SUB_REF`/`SUB_STUB` (substantiated).
 4. Run `python -m task_generation.validate` — it must print `VALID` for the new
    task.
 5. For the private test set, the same steps apply in the maintainer's
