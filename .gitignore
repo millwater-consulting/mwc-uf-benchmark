@@ -6,6 +6,17 @@ config/providers.yaml
 .env.*
 keys.json
 
+# Public/private boundary guardrail — these live ONLY in the private
+# mwc-uf-benchmark-internal repo and must never be staged here. Belt-and-braces:
+# even if one is copied into this tree, git will refuse to track it.
+uf_audit_key.json
+uf_audit_sheet.csv
+*_audit.json
+paper.tex            # the NON-anon paper; only paper_anon.* is ever public
+reviews/             # the 400 raw real-review judgements (source corpus)
+producer_*.jsonl
+neutral_*.jsonl
+
 # Evaluation outputs
 results/
 *.jsonl
