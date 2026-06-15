@@ -1,0 +1,57 @@
+# MWC-UF provider registry (EXAMPLE)
+#
+# Copy this file to config/providers.yaml and fill in your own models. The real
+# config/providers.yaml is git-ignored so your endpoints and key references never
+# enter version control.
+#
+# The harness is provider-neutral: it speaks the OpenAI-compatible
+# chat-completions interface. Any endpoint that implements that interface works
+# with one block here — no vendor SDK and no vendor name is hard-coded anywhere in
+# the harness. The model KEY (the top-level name) is what you pass to
+# `run_eval.py --model <key>`; it is also the label that appears in your results.
+# Choose any label you like; if you intend to publish, an anonymised label
+# (e.g. "model-a") keeps the focus on the method rather than the vendor.
+#
+# Fields per model:
+#   model_id          (required) the model identifier the endpoint expects
+#   base_url          (optional) OpenAI-compatible base URL; omit for the default
+#   api_key_env       (required) NAME of the environment variable holding the key.
+#                                The key VALUE is never written here — only the
+#                                name of the env var to read it from at runtime.
+#   accepts_temperature (optional, default true) set false for endpoints that
+#                                reject a `temperature` parameter. Generalises the
+#                                provider quirk without naming the provider.
+#   max_tokens        (optional, default 4096) per-response cap.
+
+models:
+
+  model-a:
+    model_id: "REPLACE-WITH-MODEL-ID"
+    # base_url omitted -> uses the OpenAI-compatible default endpoint
+    api_key_env: "MWC_UF_KEY_A"
+    accepts_temperature: false      # e.g. some frontier endpoints reject temperature
+    max_tokens: 4096
+
+  model-b:
+    model_id: "REPLACE-WITH-MODEL-ID"
+    api_key_env: "MWC_UF_KEY_B"
+    accepts_temperature: true
+
+  model-c:
+    model_id: "REPLACE-WITH-MODEL-ID"
+    base_url: "https://your-openai-compatible-endpoint.example/v1"
+    api_key_env: "MWC_UF_KEY_C"
+    accepts_temperature: true
+
+  model-d:
+    model_id: "REPLACE-WITH-MODEL-ID"
+    base_url: "https://another-openai-compatible-endpoint.example/v1beta/openai"
+    api_key_env: "MWC_UF_KEY_D"
+    accepts_temperature: true
+
+# Defaults applied to every run unless overridden on the CLI.
+defaults:
+  temperature: 0.4
+  max_steps: 18          # tool-loop steps per episode
+  request_retries: 5     # transient-error backoff attempts per model call
+  request_timeout: 120   # seconds per model call

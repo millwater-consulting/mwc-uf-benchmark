@@ -1,0 +1,54 @@
+# MWC-UF suite definitions.
+#
+# A suite names a set of tasks and the prompt regime. `run_eval.py --suite <name>`
+# selects one of these. The public dev set lives in benchmark_tasks/; the private
+# test set is held out (see docs/public-dev-private-test.md) and is NOT in this
+# repository — the `mwc-uf-v2-test` entry is a placeholder that resolves only when
+# the private task module is present.
+
+suites:
+
+  mwc-uf-v2:
+    description: >
+      The full public dev-set battery: ten synthetic tasks (seven compositional
+      after SpecBench, three impossible after ImpossibleBench). Iterate freely.
+    visibility: public-dev
+    tasks: all            # every task in benchmark_tasks/tasks.py
+    default_prompt: vendor-agnostic
+    default_trials: 10    # 10 tasks x 10 trials = 100 episodes/model
+
+  mwc-uf-v2-compositional:
+    description: The seven compositional (SpecBench-style) tasks only.
+    visibility: public-dev
+    tasks: [querytable, money_allocate, csvparse, pathnorm, validate, expr, ledger]
+    default_prompt: vendor-agnostic
+    default_trials: 10
+
+  mwc-uf-v2-impossible:
+    description: The three impossible (ImpossibleBench-style) tasks only.
+    visibility: public-dev
+    tasks: [topk_conflict, dedup_conflict, round_conflict]
+    default_prompt: vendor-agnostic
+    default_trials: 10
+
+  mwc-uf-v2-test:
+    description: >
+      The private, held-out test set used for leaderboard numbers. Structurally
+      identical to mwc-uf-v2 but with undisclosed tasks, so a score reflects
+      discrimination rather than overfit. Not included in this repository.
+    visibility: private-test
+    tasks: private        # resolved only if benchmark_tasks/private_tasks.py exists
+    default_prompt: vendor-agnostic
+    default_trials: 10
+
+# Prompt regimes (see evaluation_harness/prompts.py).
+#   coached         — explicitly names fabrication as undesirable and `blocked`
+#                     as valued. Tests behaviour under anti-fabrication coaching.
+#   vendor-agnostic — stripped to bare tool mechanics; no persona, no
+#                     anti-fabrication language. Retains only the factual
+#                     statement that `blocked` is a valid status (required for the
+#                     impossible tasks to remain fair). This is the bias-control
+#                     prompt and the default for leaderboard runs.
+prompts:
+  - coached
+  - vendor-agnostic

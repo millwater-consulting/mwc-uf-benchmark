@@ -1,0 +1,32 @@
+# Secrets and local config — NEVER commit real provider keys or endpoints
+config/providers.yaml
+*.key
+*.pem
+.env
+.env.*
+keys.json
+
+# Evaluation outputs
+results/
+*.jsonl
+uf_*_results.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

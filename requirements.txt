@@ -1,0 +1,12 @@
+# MWC-UF evaluation harness dependencies.
+#
+# The harness speaks the OpenAI-compatible chat-completions interface, so a
+# single client library reaches any OpenAI / Anthropic / Google / xAI-compatible
+# endpoint configured in config/providers.yaml. No vendor SDK is hard-coded.
+openai>=1.40.0
+PyYAML>=6.0
+
+# The sandbox container runs pytest internally (pinned in Dockerfile.sandbox);
+# the host only needs Docker installed and on PATH. pytest is listed here for
+# the pre-flight validator (task_generation/validate.py), which runs on the host.
+pytest>=8.3.0

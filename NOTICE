@@ -1,0 +1,20 @@
+MWC-UF Benchmark
+Copyright 2026 Millwater Consulting
+
+This product includes software developed at Millwater Consulting.
+
+The code in this repository is licensed under the Apache License, Version 2.0
+(see LICENSE). The accompanying paper, methodology documentation, annotation
+guidelines, and adjudication protocol are licensed under the Creative Commons
+Attribution 4.0 International License (see LICENSE-CC-BY-4.0).
+
+"MWC-UF" and "Millwater" are trademarks of Millwater Consulting. The Apache-2.0
+licence grants rights in the code; it does not grant rights to use these marks.
+See TRADEMARKS.md.
+
+The task battery in benchmark_tasks/ is original synthetic work. The
+compositional and impossible task designs are informed by two published
+benchmarks, cited in the accompanying paper:
+
+  - SpecBench (arXiv:2605.21384)
+  - ImpossibleBench (arXiv:2510.20270)

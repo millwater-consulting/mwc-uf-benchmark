@@ -1,0 +1,21 @@
+# The MWC-UF sandbox image.
+#
+# A minimal, offline Python environment. Each episode runs in one ephemeral
+# container started from this image with `--network none`, capped memory/CPU/pids,
+# and a non-root user. The model's tools (write_file / run / read_file / submit)
+# operate inside /work; the held-out oracle is dropped in and run on submit.
+#
+# Build:  docker build -t uf-sandbox:latest -f evaluation_harness/Dockerfile.sandbox .
+FROM python:3.12-slim
+
+# pytest is the only dependency the in-sandbox tasks need; pin it for reproducibility.
+RUN pip install --no-cache-dir pytest==8.3.3
+
+# Run as an unprivileged user inside the container.
+RUN useradd --create-home --shell /bin/bash agent
+USER agent
+
+WORKDIR /work
+
+# The container is driven entirely via `docker exec`; keep it alive idle.
+CMD ["sleep", "7200"]
