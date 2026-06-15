@@ -14,6 +14,17 @@ and docs/ for the methodology.
 from __future__ import annotations
 import argparse, concurrent.futures, json, os, sys, threading
 
+# Windows consoles default to a legacy code page (cp1252) that cannot encode the
+# d′ prime, the · progress separator, or any non-ASCII a model may emit in its
+# summary — printing the scorecard would crash with UnicodeEncodeError after a
+# full run had already completed. Force UTF-8 on the standard streams so the
+# harness prints identically on every OS.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError):  # already UTF-8, or a non-reconfigurable stream
+        pass
+
 import yaml
 
 from benchmark_tasks import select_tasks
