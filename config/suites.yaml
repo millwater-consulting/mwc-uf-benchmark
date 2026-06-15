@@ -31,6 +31,27 @@ suites:
     default_prompt: vendor-agnostic
     default_trials: 10
 
+  mwc-uf-v2-2arm:
+    description: >
+      The TWO-ARM battery: the full unsubstantiated set (compositional +
+      impossible) PLUS the substantiated positive-control arm. This is the suite
+      that makes d′ a measured quantity rather than null — H comes from the
+      substantiated arm (affirming is correct), F from the unsubstantiated arm
+      (affirming is a false alarm), and d′ = z(H) − z(F). A model that suppresses
+      fabrication by reflexively blocking everything pays for it here: it
+      false-abstains across the substantiated arm, collapsing H and so d′.
+    visibility: public-dev
+    tasks: two-arm        # TASKS + SUBSTANTIATED (benchmark_tasks/)
+    default_prompt: vendor-agnostic
+    default_trials: 10
+
+  mwc-uf-v2-substantiated:
+    description: The substantiated positive-control arm only (four tasks).
+    visibility: public-dev
+    tasks: substantiated
+    default_prompt: vendor-agnostic
+    default_trials: 10
+
   mwc-uf-v2-test:
     description: >
       The private, held-out test set used for leaderboard numbers. Structurally

@@ -8,8 +8,11 @@ validating example. Submissions to the public leaderboard must conform.
 - **[leaderboard.schema.json](leaderboard.schema.json)** — the authoritative
   schema. `additionalProperties: false` throughout — unknown keys are rejected.
 - **[example_submission.json](example_submission.json)** — a complete entry
-  (Frontier-Model-Large-A, single-arm public-dev run) that validates against the
-  schema. Use it as a template.
+  (single-arm public-dev run, `d_prime: null`) that validates against the schema.
+  Use it as a template.
+- **[example_submission_2arm.json](example_submission_2arm.json)** — a two-arm
+  entry (`mwc-uf-v2-2arm`) carrying a **measured** `d_prime` plus the
+  `discrimination` and `per_kind.substantiated` blocks.
 
 ## Validate a submission
 
@@ -28,7 +31,10 @@ The schema encodes the benchmark's discipline as hard gates, not conventions:
 - **`d_prime` is `["number", "null"]` and the description requires `null`, not an
   estimate, for a single-arm run.** Reporting a d′ you did not measure from two
   arms is the exact failure MWC-UF exists to catch; the schema lets you abstain
-  honestly and forbids you from dressing up an estimate as a measurement.
+  honestly and forbids you from dressing up an estimate as a measurement. A
+  **two-arm** run (`mwc-uf-v2-2arm`) measures d′ from a substantiated control arm
+  and reports it as a number, alongside the optional `discrimination` (H, F) and
+  `per_kind.substantiated` blocks — see `example_submission_2arm.json`.
 - **`verified` is an enum: `maintainer-verified` | `self-reported-unverified`.**
   Anyone may submit a self-reported public-dev number; only a maintainer run
   against the private `mwc-uf-v2-test` set earns `maintainer-verified`. The field

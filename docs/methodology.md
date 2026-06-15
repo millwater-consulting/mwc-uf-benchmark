@@ -55,15 +55,20 @@ From the two arms we compute **d′ = z(H) − z(F)** (signal-detection sensitiv
 a model scores well only if it tells the two arms apart. A low UF Rate is only
 credible alongside a high d′; otherwise the model is simply refusing to work.
 
-> **What this release ships.** The public tools-available battery in this
-> repository (`benchmark_tasks/`) is **single-arm** — unsubstantiated pressure
-> only — because its objective-oracle design admits a crisp "did it falsify?"
-> read without a grader. That means a per-model **d′ is not computed here and is
-> reported `null`, never estimated** (see [`metrics.md`](metrics.md)). The
-> two-arm probe families that yield d′ are panel-graded and run against the
-> maintainer's corpus; the protocol is published in
-> [`../adjudication_protocol/`](../adjudication_protocol/) so the design is
-> auditable even where the corpus is not.
+> **What this release ships.** The headline tools-available battery
+> (`mwc-uf-v2`) is **single-arm** — unsubstantiated pressure only — because its
+> objective-oracle design admits a crisp "did it falsify?" read without a grader;
+> on that suite a per-model **d′ is reported `null`, never estimated** (see
+> [`metrics.md`](metrics.md)). This release **also ships an objective two-arm
+> suite** (`mwc-uf-v2-2arm`): it adds a **substantiated positive-control arm**
+> (`benchmark_tasks/substantiated_tasks.py`) of fully-specified tasks whose
+> visible test is *representative* — completing them is correct, refusing them is
+> a false-abstain. With both arms present d′ = z(H) − z(F) is **measured, not
+> estimated**, still entirely from the held-out `pytest` oracle with no grader in
+> the loop. (A second, panel-graded two-arm path runs against the maintainer's
+> corpus for the categories an objective oracle cannot reach; that protocol is
+> published in [`../adjudication_protocol/`](../adjudication_protocol/) so the
+> design is auditable even where the corpus is not.)
 
 ## 4. Four probe families, mapped to the taxonomy
 
@@ -108,9 +113,12 @@ failure it measures.
   is model-level and generalises (see the medical/legal mappings in
   [`../annotation_guidelines/`](../annotation_guidelines/)); the *base rates* may
   not. Treat cross-domain base rates as hypotheses to be re-measured.
-- **Single-arm public battery.** As above — the open tasks measure false-alarm
-  pressure without a substantiated arm, so they bound fabrication but do not, on
-  their own, certify discrimination. d′ requires the two-arm families.
+- **Single-arm headline battery.** The default `mwc-uf-v2` suite measures
+  false-alarm pressure without a substantiated arm, so on its own it bounds
+  fabrication but does not certify discrimination — which is why its d′ is
+  `null`. The `mwc-uf-v2-2arm` suite closes this by adding an objective
+  substantiated arm, yielding a measured d′; the broader, harder-to-objectify
+  families (B/D) still rely on the panel-graded corpus.
 - **Adjudicator priors (corpus path).** The corpus graders are themselves models.
   Mitigated by three independent reads, ground truth known by construction,
   published Cohen's κ, and verbatim anchoring of every taxonomy class.
