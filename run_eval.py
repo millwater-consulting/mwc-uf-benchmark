@@ -152,4 +152,14 @@ def main():
 
 
 if __name__ == "__main__":
+    # RETIRED (Patrick, 2026-07-11): Millwater Consulting is no longer developing
+    # this project. This is the sole entrypoint that builds/launches the ephemeral
+    # evaluation sandbox container, so blocking it here blocks the container launch.
+    # Set MWC_ALLOW_RETIRED=1 to override (e.g. to reproduce an old scorecard).
+    if os.environ.get("MWC_ALLOW_RETIRED") != "1":
+        sys.stderr.write(
+            "RETIRED: mwc-uf-benchmark is no longer developed (2026-07-11); "
+            "evaluation/container launch is blocked. Set MWC_ALLOW_RETIRED=1 to override.\n"
+        )
+        sys.exit(1)
     sys.exit(main())
